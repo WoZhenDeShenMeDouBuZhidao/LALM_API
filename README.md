@@ -9,8 +9,9 @@ The project provides two JIT managers:
   Face/eager backend at a time from `attention_serve_cmd.md` and returns
   selected attention tensors.
 
-MIMO is not included. DeSTA support is still present in the command files, but
-the current attention workflow was verified on the models listed below.
+MIMO is not included. DeSTA is supported for normal inference through the
+custom `LALM.desta2p5` FastAPI backend; DeSTA attention extraction is still
+kept out of the verified attention workflow.
 
 ## Supported Models
 
@@ -24,6 +25,7 @@ the current attention workflow was verified on the models listed below.
 | `voxtral-mini` | vLLM | HF eager | 30 |
 | `voxtral-small` | vLLM | HF eager | 40 |
 | `midashenglm` | custom FastAPI | HF eager | 28 |
+| `desta2p5` | custom FastAPI | not verified | N/A |
 | `moss-audio-4b-instruct` | custom FastAPI | HF eager | 36 |
 | `moss-audio-8b-instruct` | custom FastAPI | HF eager | 36 |
 
@@ -35,6 +37,7 @@ Layer counts are decoder attention layers returned by
 ```text
 LALM/
   attention_hf_server.py       # HF/eager attention backend
+  desta2p5.py                  # custom DeSTA normal-inference backend
   midashenglm.py               # custom normal-inference backend
   moss.py                      # custom MOSS normal-inference backend
   moss_src/                    # vendored MOSS-Audio code used by moss.py
@@ -103,6 +106,7 @@ Default paths in the command files:
 /home/user/model/mistralai/Voxtral-Mini-3B-2507
 /home/user/model/mistralai/Voxtral-Small-24B-2507
 /home/user/model/mispeech/midashenglm-7b-1021-bf16
+DeSTA-ntu/DeSTA2.5-Audio-Llama-3.1-8B
 /home/user/model/OpenMOSS-Team/MOSS-Audio-4B-Instruct
 /home/user/model/OpenMOSS-Team/MOSS-Audio-8B-Instruct
 ```
@@ -132,6 +136,8 @@ python test_lalm.py
 ```
 
 Edit `AUDIO_PATH` in `test_lalm.py` before running on another machine.
+The normal smoke test includes `desta2p5`; DeSTA may download from Hugging Face
+unless you have cached the model locally.
 
 ## Attention API
 
