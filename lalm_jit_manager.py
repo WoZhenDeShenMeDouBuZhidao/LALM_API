@@ -24,7 +24,7 @@ from fastapi.responses import JSONResponse, Response, StreamingResponse
 # =========================
 
 BACKEND_HOST = "127.0.0.1"
-BACKEND_PORT = 8101
+BACKEND_PORT = int(os.environ.get("LALM_BACKEND_PORT", "8101"))
 
 # JIT manager 對外 port 建議用 8000，不要跟 backend 8101 衝突
 MANAGER_API_KEY = os.environ.get("LALM_API_KEY", "xuejiang")
@@ -54,6 +54,19 @@ ENABLE_VRAM_PREFLIGHT = os.environ.get("LALM_ENABLE_VRAM_PREFLIGHT", "0") == "1"
 def one_line(command: str) -> str:
     command = re.sub(r"\\\s*\n", " ", command.strip())
     return " ".join(command.strip().split())
+
+
+def replace_option_value(command: str, option: str, value: str | int) -> str:
+    pattern = re.compile(
+        rf"(?<!\S){re.escape(option)}(?P<space>\s+)(?P<value>'[^']*'|\"[^\"]*\"|\S+)"
+    )
+    if not pattern.search(command):
+        return command
+    return pattern.sub(
+        lambda match: f"{option}{match.group('space')}{shlex.quote(str(value))}",
+        command,
+        count=1,
+    )
 
 
 SERVE_CMD_PATH = Path(
@@ -86,7 +99,9 @@ class ModelSpec:
 
 def render_command(command: str) -> str:
     command = one_line(command)
-    return command.replace("--api-key xuejiang", f"--api-key {shlex.quote(BACKEND_API_KEY)}")
+    command = replace_option_value(command, "--api-key", BACKEND_API_KEY)
+    command = replace_option_value(command, "--port", BACKEND_PORT)
+    return command
 
 
 def validate_model_spec(spec: ModelSpec) -> None:

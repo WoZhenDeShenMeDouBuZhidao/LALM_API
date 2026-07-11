@@ -124,6 +124,14 @@ export LALM_API_KEY=xuejiang
 uvicorn lalm_jit_manager:app --host 0.0.0.0 --port 8000
 ```
 
+If another local process already uses backend port `8101`, set
+`LALM_BACKEND_PORT` before starting the manager. The manager rewrites the
+backend command `--port` value from `serve_cmd.md` at launch time:
+
+```bash
+export LALM_BACKEND_PORT=8102
+```
+
 The manager reads `serve_cmd.md`. On each request it loads the requested model,
 proxies the OpenAI-compatible request to the backend, and unloads/switches as
 needed.
